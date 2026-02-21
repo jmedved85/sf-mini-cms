@@ -1,35 +1,21 @@
 services:
-  # database
-  mysql:
-    image: mysql:8.0.39-debian
-    container_name: mysql-happy_dot-mini-cms
-    environment:
-      MYSQL_ROOT_PASSWORD: pass1234
-      # MYSQL_USER: root
-    ports:
-      - "3308:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
-
   # php
   php:
     build:
       context: .
       dockerfile: ./docker/php/Dockerfile
+      args:
+        USER_ID: 1000
+        GROUP_ID: 1000
     container_name: php-happy_dot-mini-cms
     environment:
-      WEB_DOCUMENT_ROOT: /var/www/html/
-      PHP_MEMORY_LIMIT: 512M
-      PHP_UPLOAD_MAX_FILESIZE: 100M
-      PHP_POST_MAX_SIZE: 100M
       PHP_TIMEZONE: Europe/Zagreb
     extra_hosts:
       - host.docker.internal:host-gateway
     volumes:
       - ./:/var/www/html
-      - ./public/uploads:/var/www/html/public/uploads
-    depends_on:
-      - mysql
+    # depends_on:
+    #   - mysql
 
   # nginx
   nginx:
@@ -45,21 +31,46 @@ services:
     depends_on:
       - php
 
-  # mailpit - mail testing service
-  # mailpit:
-  #   image: axllent/mailpit
-  #   container_name: mailpit-happy_dot-mini-cms
-  #   restart: unless-stopped
-  #   volumes:
-  #     - ./data:/data
-  #   ports:
-  #     - 8025:8025
-  #     - 1025:1025
+  # database (mariadb or mysql)
+  # mariadb:
+  #   image: mariadb:lts
+  #   container_name: mariadb-happy_dot-mini-cms
   #   environment:
-  #     MP_MAX_MESSAGES: 5000
-  #     MP_DATABASE: /data/mailpit.db
-  #     MP_SMTP_AUTH_ACCEPT_ANY: 1
-  #     MP_SMTP_AUTH_ALLOW_INSECURE: 1
+  #     MARIADB_ROOT_PASSWORD: pass1234
+  #     # MARIADB_USER: root
+  #   ports:
+  #     - "3308:3306"
+  #   volumes:
+  #     - mariadb-happy_dot-mini-cms:/var/lib/mysql
+  #     - ./docker/mariadb-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  #   command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+  #
+  # mysql:
+  #   image: mysql:8.0.39-debian
+  #   container_name: mysql-happy_dot-mini-cms
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: pass1234
+  #     # MYSQL_USER: root
+  #   ports:
+  #     - "3308:3306"
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
 
-volumes:
-  mysql-data:
+  # mailpit - mail testing service
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit-happy_dot-mini-cms
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+    ports:
+      - 8025:8025
+      - 1025:1025
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+# volumes:
+#   mariadb-happy_dot-mini-cms:

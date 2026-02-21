@@ -10,7 +10,9 @@ RUN apk add --no-cache \
         git \
         libpng \
         libjpeg-turbo \
-        freetype
+        freetype \
+        sqlite \
+        shadow
 
 # Install PHP extensions
 RUN set -eux; \
@@ -21,6 +23,7 @@ RUN set -eux; \
         apcu \
         pdo \
         pdo_mysql \
+        pdo_sqlite \
         sqlite3 \
         dom \
         mbstring \
@@ -35,19 +38,24 @@ COPY ./docker/php/php.ini /usr/local/etc/php/php.ini
 
 # Install Xdebug and copy configuration
 RUN set -eux; \
-	install-php-extensions xdebug
+    install-php-extensions xdebug
 COPY ./docker/php/xdebug.ini /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 
-# Set permissions for the uploads directory
-RUN mkdir -p /var/www/html/public/uploads/documents && \
-    chown -R www-data:www-data /var/www/html/public/uploads/documents && \
-    chmod -R 777 /var/www/html/public/uploads/documents
+# Set www-data UID/GID to match host user
+ARG USER_ID=1000
+ARG GROUP_ID=1000
+RUN usermod -u ${USER_ID} www-data && \
+    groupmod -g ${GROUP_ID} www-data
+
+# Copy entrypoint script
+COPY ./docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Install composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Set composer to use system PHP
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-# Set working directory
 WORKDIR /var/www/html
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["php-fpm"]
