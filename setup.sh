@@ -1,11 +1,13 @@
 #!/bin/bash
 
 # chmod +x setup.sh
-# SF Project Starter - Complete installation and setup script
+
+# Happy Dot mini CMS - Complete installation and setup script
 # Used for Docker development setup and VPS deployment preparation
 
 set -e  # Stop script if any command fails
 
+echo ""
 echo "================================================"
 echo "  Happy Dot Mini CMS - Complete Installation"
 echo "================================================"
@@ -153,7 +155,7 @@ echo ""
 echo "Step 5: Creating development database..."
 if service_enabled mariadb; then
     docker compose exec -T php bin/console doctrine:database:create --if-not-exists
-    echo "✓ Database 'sf-project-starter_dev' created (or already exists)"
+    echo "✓ Database 'happy_dot-mini-cms_dev' created (or already exists)"
 else
     ensure_sqlite_database_file ""
     echo "✓ SQLite development database file created (or already exists)"
@@ -225,7 +227,7 @@ echo "Database:"
 echo "  Default local database: SQLite at var/data/happy_dot-mini-cms.db"
 if service_enabled mariadb; then
     echo "  Optional MariaDB/MySQL: enabled in docker-compose"
-    echo "  Dev Database:         sf-project-starter_dev"
+    echo "  Dev Database:           happy_dot-mini-cms_dev"
 fi
 echo ""
 echo "Useful scripts:"

@@ -31,7 +31,7 @@ services:
     depends_on:
       - php
 
-  # database (mariadb or mysql)
+  # #database (mariadb or mysql)
   # mariadb:
   #   image: mariadb:lts
   #   container_name: mariadb-happy_dot-mini-cms
@@ -44,7 +44,7 @@ services:
   #     - mariadb-happy_dot-mini-cms:/var/lib/mysql
   #     - ./docker/mariadb-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
   #   command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-  #
+
   # mysql:
   #   image: mysql:8.0.39-debian
   #   container_name: mysql-happy_dot-mini-cms
@@ -55,6 +55,26 @@ services:
   #     - "3308:3306"
   #   volumes:
   #     - mysql-data:/var/lib/mysql
+
+  # # phpMyAdmin
+  # phpmyadmin:
+  #   image: phpmyadmin:latest
+  #   container_name: phpmyadmin-happy_dot-mini-cms
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8090:80"
+  #   environment:
+  #     PMA_HOST: mariadb-happy_dot-mini-cms
+  #     PMA_PORT: 3306
+  #     PMA_USER: root
+  #     PMA_PASSWORD: pass1234
+  #     UPLOAD_LIMIT: 512M
+  #     MEMORY_LIMIT: 512M
+  #     MAX_EXECUTION_TIME: 600
+  #   volumes:
+  #     - phpmyadmin-config:/etc/phpmyadmin/config.user.inc.php
+  #   depends_on:
+  #     - mariadb
 
   # mailpit - mail testing service
   mailpit:
